@@ -151,7 +151,7 @@ func FetchCurrentCommitSHA(cwd string, env environment.Environment) (string, err
 	}
 }
 
-// ParseLatestVersionFromTags gets the latest semver tag in the repository
+// ParseLatestVersionFromTags gets the latest semver tag reachable from HEAD.
 func ParseLatestVersionFromTags(cwd string, env environment.Environment) (semver.Version, error) {
 	var (
 		version semver.Version
@@ -206,13 +206,13 @@ func parseLatestVersion(versions []string) (semver.Version, error) {
 	return *semversions[len(semversions)-1], nil
 }
 
-// getAllVersionTags gets the version tags from git and dumps them into a []string
+// getAllVersionTags gets version tags reachable from HEAD.
 func getAllVersionTags(cwd string, env environment.Environment) ([]string, error) {
 	var (
 		output bytes.Buffer
 	)
 
-	cmd := exec.Command("git", "tag", "--list", "v*")
+	cmd := exec.Command("git", "tag", "--merged", "HEAD", "--list", "v*")
 	cmd.Env = env.Slice()
 	cmd.Dir = cwd
 	cmd.Stdout = &output

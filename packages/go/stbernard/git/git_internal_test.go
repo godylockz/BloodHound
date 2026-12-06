@@ -17,9 +17,13 @@
 package git
 
 import (
+	"os"
+	"os/exec"
+	"path/filepath"
 	"testing"
 
 	"github.com/Masterminds/semver/v3"
+	"github.com/specterops/bloodhound/packages/go/stbernard/environment"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -54,4 +58,42 @@ func Test_parseLatestVersion(t *testing.T) {
 		require.Nil(t, err)
 		assert.Equal(t, latestRelease, latest)
 	})
+}
+
+func TestParseLatestVersionFromTagsIgnoresUnreachableTags(t *testing.T) {
+	var (
+		repo = t.TempDir()
+		env  = environment.Environment{
+			"PATH":              os.Getenv("PATH"),
+			"HOME":              repo,
+			"GIT_CONFIG_GLOBAL": "/dev/null",
+			"GIT_CONFIG_SYSTEM": "/dev/null",
+		}
+	)
+	runGit := func(args ...string) string {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = repo
+		cmd.Env = env.Slice()
+		output, err := cmd.CombinedOutput()
+		require.NoError(t, err, string(output))
+		return string(output)
+	}
+
+	runGit("init", "-b", "main")
+	runGit("config", "user.name", "Fixture User")
+	runGit("config", "user.email", "fixture@example.invalid")
+	require.NoError(t, os.WriteFile(filepath.Join(repo, "fixture.txt"), []byte("initial"), 0o600))
+	runGit("add", "fixture.txt")
+	runGit("commit", "-m", "Initial commit")
+	runGit("tag", "v1.0.0")
+	runGit("switch", "-c", "future")
+	require.NoError(t, os.WriteFile(filepath.Join(repo, "fixture.txt"), []byte("future"), 0o600))
+	runGit("add", "fixture.txt")
+	runGit("commit", "-m", "Future commit")
+	runGit("tag", "v9.9.9")
+	runGit("switch", "main")
+
+	version, err := ParseLatestVersionFromTags(repo, env)
+	require.NoError(t, err)
+	assert.Equal(t, "1.0.0", version.String())
 }
