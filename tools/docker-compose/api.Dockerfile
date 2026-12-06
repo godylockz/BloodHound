@@ -17,11 +17,11 @@
 ########
 # Global build args
 ################
-# Pin collectors for reproducible builds. Explicit empty values use the latest stable release.
+# Pin collectors for reproducible builds. An empty SharpHound version uses its latest stable release.
 ARG SHARPHOUND_VERSION=v2.18.0
 ARG AZUREHOUND_VERSION=v3.1.3
+ARG AZUREHOUND_COMMIT=fa49f7353f4bde223ecd3499a77612a3f8bcd559
 ARG SHARPHOUND_RELEASE_SOURCE=${SHARPHOUND_VERSION:+explicit-release}
-ARG AZUREHOUND_RELEASE_SOURCE=${AZUREHOUND_VERSION:+explicit-release}
 
 ########
 # Resolve collector versions
@@ -32,12 +32,7 @@ RUN touch /tmp/version
 FROM docker.io/library/alpine:3.21 AS sharphound-latest-release
 ADD https://github.com/SpecterOps/SharpHound/releases/latest/download/version.txt /tmp/version
 
-FROM docker.io/library/alpine:3.21 AS azurehound-latest-release
-ADD https://github.com/SpecterOps/AzureHound/releases/latest/download/version.txt /tmp/version
-
-# BuildKit will prune the unused version stage
 FROM ${SHARPHOUND_RELEASE_SOURCE:-sharphound-latest-release} AS sharphound-release
-FROM ${AZUREHOUND_RELEASE_SOURCE:-azurehound-latest-release} AS azurehound-release
 
 ########
 # Validate collector versions
@@ -47,12 +42,11 @@ ARG SHARPHOUND_VERSION
 ARG AZUREHOUND_VERSION
 
 COPY --from=sharphound-release /tmp/version /tmp/sharphound-latest-version
-COPY --from=azurehound-release /tmp/version /tmp/azurehound-latest-version
 
 # Build arg versions take precedence over latest version
 RUN set -eu; \
     sharphound_version="${SHARPHOUND_VERSION:-$(cat /tmp/sharphound-latest-version)}"; \
-    azurehound_version="${AZUREHOUND_VERSION:-$(cat /tmp/azurehound-latest-version)}"; \
+    azurehound_version="${AZUREHOUND_VERSION}"; \
     sharphound_version="$(printf '%s' "${sharphound_version}" | tr -d '[:space:]')"; \
     azurehound_version="$(printf '%s' "${azurehound_version}" | tr -d '[:space:]')"; \
     version_regex='^v[0-9]+\.[0-9]+\.[0-9]+$'; \
@@ -93,31 +87,42 @@ RUN set -eux; \
     mv "SharpHound_${SHARPHOUND_VERSION}_windows_x86.zip" "dist/sharphound-${SHARPHOUND_VERSION}.zip"; \
     (cd dist && sha256sum "sharphound-${SHARPHOUND_VERSION}.zip" > "sharphound-${SHARPHOUND_VERSION}.zip.sha256")
 
-# Download AzureHound artifacts
-WORKDIR /tmp/azurehound
+########
+# Build the pinned AzureHound fork for collector downloads
+################
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.4-alpine3.24 AS azurehound-builder
+ARG AZUREHOUND_COMMIT
+RUN apk --no-cache add git zip
+WORKDIR /src
+RUN set -eux; \
+    printf '%s\n' "$AZUREHOUND_COMMIT" | grep -Eq '^[0-9a-f]{40}$'; \
+    git init; \
+    git remote add origin https://github.com/godylockz/AzureHound.git; \
+    git fetch --depth=1 origin "$AZUREHOUND_COMMIT"; \
+    git checkout --detach FETCH_HEAD; \
+    test "$(git rev-parse HEAD)" = "$AZUREHOUND_COMMIT"
+COPY --from=collector-version-validator /collector-versions /collector-versions
+RUN go mod download
 RUN set -eux; \
     . /collector-versions; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_darwin_amd64.zip"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_darwin_amd64.zip.sha256"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_darwin_arm64.zip"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_darwin_arm64.zip.sha256"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_linux_amd64.zip"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_linux_amd64.zip.sha256"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_linux_arm64.zip"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_linux_arm64.zip.sha256"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_windows_amd64.zip"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_windows_amd64.zip.sha256"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_windows_arm64.zip"; \
-    wget "https://github.com/SpecterOps/AzureHound/releases/download/${AZUREHOUND_VERSION}/AzureHound_${AZUREHOUND_VERSION}_windows_arm64.zip.sha256"; \
-    sha256sum -cw *.sha256
-
-# Package AzureHound in /tmp/azurehound/dist
-RUN set -eux; \
-    . /collector-versions; \
-    mkdir -p artifacts dist; \
-    7z x '*.zip' -oartifacts/*; \
-    (cd artifacts && 7z a -tzip -mx9 "../dist/azurehound-${AZUREHOUND_VERSION}.zip" *); \
-    (cd dist && sha256sum "azurehound-${AZUREHOUND_VERSION}.zip" > "azurehound-${AZUREHOUND_VERSION}.zip.sha256")
+    mkdir -p /tmp/azurehound/artifacts /tmp/azurehound/dist; \
+    for platform in darwin_amd64 darwin_arm64 linux_amd64 linux_arm64 windows_amd64 windows_arm64; do \
+        target_os="${platform%_*}"; \
+        target_arch="${platform#*_}"; \
+        binary=azurehound; \
+        if [ "$target_os" = windows ]; then binary=azurehound.exe; fi; \
+        target_dir="/tmp/azurehound/artifacts/AzureHound_${AZUREHOUND_VERSION}_${platform}"; \
+        mkdir -p "$target_dir"; \
+        CGO_ENABLED=0 GOOS="$target_os" GOARCH="$target_arch" go build -trimpath \
+            -ldflags="-s -w -X github.com/SpecterOps/AzureHound/v2/constants.Version=${AZUREHOUND_VERSION}" \
+            -o "$target_dir/$binary" .; \
+    done; \
+    printf 'Source: https://github.com/godylockz/AzureHound\nCommit: %s\nVersion: %s\n' \
+        "$AZUREHOUND_COMMIT" "$AZUREHOUND_VERSION" > /tmp/azurehound/artifacts/SOURCE.txt; \
+    (cd /tmp/azurehound/artifacts && zip -q -X -r -9 \
+        "/tmp/azurehound/dist/azurehound-${AZUREHOUND_VERSION}.zip" .); \
+    (cd /tmp/azurehound/dist && sha256sum \
+        "azurehound-${AZUREHOUND_VERSION}.zip" > "azurehound-${AZUREHOUND_VERSION}.zip.sha256")
 
 FROM docker.io/library/golang:1.27.4-alpine3.24
 ENV GOFLAGS="-buildvcs=false"
@@ -131,6 +136,6 @@ RUN go install github.com/air-verse/air@v1.52.3
 # api/v2/collectors/[collector-type]/[version] for collector download specifically expects
 # '[collector-type]-[version].zip(.sha256)' - all lowercase for embedded files
 COPY --from=hound-builder /tmp/sharphound/dist/ /bhapi/collectors/sharphound/
-COPY --from=hound-builder /tmp/azurehound/dist/ /bhapi/collectors/azurehound/
+COPY --from=azurehound-builder /tmp/azurehound/dist/ /bhapi/collectors/azurehound/
 
 ENTRYPOINT ["air"]
