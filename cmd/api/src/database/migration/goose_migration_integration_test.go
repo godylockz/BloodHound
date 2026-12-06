@@ -521,6 +521,41 @@ func TestMigrator_ExecuteGooseMigrations(t *testing.T) {
 	}
 }
 
+func TestMigration_RemoveFindingsFlagAndPruneBaseTTL(t *testing.T) {
+	const (
+		beforeFindingsFlagRemoval int64 = 20261130235921
+		findingsFlagRemoval       int64 = 20261130235922
+		beforePruneBaseTTLRemoval int64 = 20261202130000
+		pruneBaseTTLRemoval       int64 = 20261202130001
+	)
+
+	testContext := setupGooseTestContext(t)
+
+	_, err := testContext.migrator.GooseProvider.UpTo(testContext.ctx, beforeFindingsFlagRemoval)
+	require.NoError(t, err)
+	result := testContext.gormDB.Exec(`UPDATE feature_flags SET enabled = true WHERE key = 'findings_table'`)
+	require.NoError(t, result.Error)
+	require.Equal(t, int64(1), result.RowsAffected)
+
+	_, err = testContext.migrator.GooseProvider.UpTo(testContext.ctx, findingsFlagRemoval)
+	require.NoError(t, err)
+	var flagCount int64
+	require.NoError(t, testContext.gormDB.Raw(`SELECT COUNT(*) FROM feature_flags WHERE key = 'findings_table'`).Scan(&flagCount).Error)
+	require.Zero(t, flagCount)
+
+	_, err = testContext.migrator.GooseProvider.UpTo(testContext.ctx, beforePruneBaseTTLRemoval)
+	require.NoError(t, err)
+	result = testContext.gormDB.Exec(`UPDATE parameters SET value = '{"base_ttl":"P14D","has_session_edge_ttl":"P5D","custom":"keep"}'::jsonb WHERE key = 'prune.ttl'`)
+	require.NoError(t, result.Error)
+	require.Equal(t, int64(1), result.RowsAffected)
+
+	_, err = testContext.migrator.GooseProvider.UpTo(testContext.ctx, pruneBaseTTLRemoval)
+	require.NoError(t, err)
+	var value string
+	require.NoError(t, testContext.gormDB.Raw(`SELECT value::text FROM parameters WHERE key = 'prune.ttl'`).Scan(&value).Error)
+	require.JSONEq(t, `{"has_session_edge_ttl":"P5D","custom":"keep"}`, value)
+}
+
 // TestMigration_UpsertKindFromCustomNodeKind verifies the logic of migration 20260526065858
 func TestMigration_UpsertKindFromCustomNodeKind(t *testing.T) {
 	const (
