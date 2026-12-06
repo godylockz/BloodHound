@@ -145,7 +145,7 @@ COPY .git ./.git
 
 # sort by semver version to grab latest and convert to required ldflags
 # (see https://git-scm.com/docs/git-config#Documentation/git-config.txt-versionsortsuffix)
-RUN git --no-pager -c 'versionsort.suffix=-rc' tag --list v*.*.* --sort=-v:refname | head -n 1 | sed 's/^v//' | awk \
+RUN git --no-pager -c 'versionsort.suffix=-rc' tag --merged HEAD --list 'v*.*.*' --sort=-v:refname | head -n 1 | sed 's/^v//' | awk \
     -F'[.+-]' \
     -v pkg="$VERSION_PKG" \
     '{ major = $1; minor = $2; patch = $3; pre = ""; if ($4) pre = $4; \
@@ -154,7 +154,7 @@ RUN git --no-pager -c 'versionsort.suffix=-rc' tag --list v*.*.* --sort=-v:refna
     printf("-X '\''%s.patchVersion=%s'\''", pkg, patch); \
     if (pre != "") \
     printf(" -X '\''%s.prereleaseVersion=%s'\''", pkg, pre); \
-    }' > LDFLAGS
+    }' > LDFLAGS && test -s LDFLAGS
 
 ########
 # API Build
