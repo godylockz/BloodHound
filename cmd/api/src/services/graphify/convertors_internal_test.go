@@ -182,6 +182,39 @@ func TestConvertAzureManagedCluster_NodeResourceGroupID(t *testing.T) {
 	})
 }
 
+func TestConvertAzureRoleAssignmentScope(t *testing.T) {
+	testCases := []struct {
+		name  string
+		scope string
+		want  string
+	}{
+		{name: "tenant", scope: "/", want: "SYNTHETIC-TENANT"},
+		{name: "administrative unit", scope: "/administrativeUnits/synthetic-unit", want: "ADMINISTRATIVEUNITS/SYNTHETIC-UNIT"},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			raw, err := json.Marshal(map[string]any{
+				"tenantId":         "synthetic-tenant",
+				"roleDefinitionId": "role-id",
+				"roleAssignments": []map[string]string{{
+					"roleDefinitionId": "role-id",
+					"principalId":      "synthetic-principal",
+					"directoryScopeId": testCase.scope,
+				}},
+			})
+			require.NoError(t, err)
+
+			converted := &ConvertedAzureData{}
+			getKindConverter(enums.KindAZRoleAssignment)(raw, converted, time.Time{})
+
+			require.Len(t, converted.RelProps, 1)
+			assert.Equal(t, azure.HasRole, converted.RelProps[0].RelType)
+			assert.Equal(t, testCase.want, converted.RelProps[0].RelProps[azure.Scope.String()])
+		})
+	}
+}
+
 // The four policy shapes reproduce the ten-edge PIM baseline without post processing.
 func TestRoleManagementPolicyIngestProducesAllApproverEdges(t *testing.T) {
 	var (
