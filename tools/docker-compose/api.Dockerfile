@@ -124,7 +124,7 @@ RUN set -eux; \
     (cd /tmp/azurehound/dist && sha256sum \
         "azurehound-${AZUREHOUND_VERSION}.zip" > "azurehound-${AZUREHOUND_VERSION}.zip.sha256")
 
-FROM docker.io/library/golang:1.27.4-alpine3.24
+FROM docker.io/library/golang:1.27.5-alpine3.24
 ENV GOFLAGS="-buildvcs=false"
 WORKDIR /bloodhound
 VOLUME [ "/go/pkg/mod" ]
