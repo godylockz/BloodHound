@@ -22,7 +22,7 @@
 # Pin collectors for reproducible builds. An empty SharpHound version uses its latest stable release.
 ARG SHARPHOUND_VERSION=v2.18.0
 ARG AZUREHOUND_VERSION=v3.1.3
-ARG AZUREHOUND_COMMIT=fa49f7353f4bde223ecd3499a77612a3f8bcd559
+ARG AZUREHOUND_COMMIT=ef9cde43b069f7b7a74af5d2d03d5db7107898a3
 ARG SHARPHOUND_RELEASE_SOURCE=${SHARPHOUND_VERSION:+explicit-release}
 
 ########
@@ -88,7 +88,7 @@ RUN set -eux; \
 ########
 # Build the pinned AzureHound fork for collector downloads
 ################
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.4-alpine3.24 AS azurehound-builder
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5-alpine3.24 AS azurehound-builder
 ARG AZUREHOUND_COMMIT
 RUN apk --no-cache add git zip
 WORKDIR /src
