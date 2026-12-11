@@ -15,7 +15,8 @@ from reporting administrative unit scopes as `/`.
 
 Docker builds use pinned collector versions by default. `SHARPHOUND_VERSION` can be overridden with a Docker build
 argument or in the Compose environment. The AzureHound archive is built from `AZUREHOUND_COMMIT` in both Dockerfiles;
-update that commit and `AZUREHOUND_VERSION` together. The archive includes `SOURCE.txt` with the exact commit.
+update the commit for fork fixes and `AZUREHOUND_VERSION` when the release changes. The archive includes `SOURCE.txt`
+with the exact commit.
 The API image version uses the newest release tag reachable from the checkout; fetch tags before building.
 
 Not carried: https://github.com/SpecterOps/BloodHound/pull/3316 changes the default metrics port binding, but the shipped

@@ -20,7 +20,7 @@
 # Pin collectors for reproducible builds. An empty SharpHound version uses its latest stable release.
 ARG SHARPHOUND_VERSION=v2.18.0
 ARG AZUREHOUND_VERSION=v3.1.3
-ARG AZUREHOUND_COMMIT=6ce2fee5f4774ac17e7336e4b792e6867579d0ce
+ARG AZUREHOUND_COMMIT=ef9cde43b069f7b7a74af5d2d03d5db7107898a3
 ARG SHARPHOUND_RELEASE_SOURCE=${SHARPHOUND_VERSION:+explicit-release}
 
 ########
