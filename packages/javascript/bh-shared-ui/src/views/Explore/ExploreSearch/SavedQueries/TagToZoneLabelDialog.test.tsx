@@ -116,6 +116,7 @@ describe('TagToZoneLabelDialog', () => {
 
         expect(screen.getByText(/Tag Results to Zone/i)).toBeInTheDocument();
         expect(screen.queryByText(/Tag Results to Label/i)).not.toBeInTheDocument();
+        expect(screen.getByRole('combobox', { name: 'Select Zone' })).toBeInTheDocument();
     });
 
     it('should render tag to Label content', () => {
@@ -133,6 +134,7 @@ describe('TagToZoneLabelDialog', () => {
 
         expect(screen.getByText(/Tag Results to Label/i)).toBeInTheDocument();
         expect(screen.queryByText(/Tag Results to Zone/i)).not.toBeInTheDocument();
+        expect(screen.getByRole('combobox', { name: 'Select Label' })).toBeInTheDocument();
     });
 
     it('should handle close event', async () => {

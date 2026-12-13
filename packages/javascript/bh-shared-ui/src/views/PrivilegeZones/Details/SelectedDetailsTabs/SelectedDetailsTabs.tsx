@@ -13,7 +13,7 @@
 // limitations under the License.
 //
 // SPDX-License-Identifier: Apache-2.0
-import { LoadingSpinner, Tabs, TabsList, TabsTrigger } from 'doodle-ui';
+import { LoadingSpinner, Tabs, TabsContent, TabsList, TabsTrigger } from 'doodle-ui';
 import { FC, Suspense } from 'react';
 import { usePZPathParams } from '../../../../hooks';
 import { DetailsTabOption, ObjectTabValue, RuleTabValue, TagTabValue } from '../../utils';
@@ -25,38 +25,42 @@ export const SelectedDetailsTabs: FC = () => {
     const { selectedDetailsTab, setSelectedDetailsTab } = useSelectedDetailsTabsContext();
 
     return (
-        <div className='flex min-w-0 flex-col basis-1/3 -mb-1'>
-            <Tabs
-                value={selectedDetailsTab}
-                className='w-full pb-4'
-                onValueChange={(value) => {
-                    setSelectedDetailsTab(value as DetailsTabOption);
-                }}>
-                <TabsList className='w-full flex justify-start'>
-                    <TabsTrigger value={TagTabValue}>{tagTypeDisplay}</TabsTrigger>
-                    <TabsTrigger disabled={!ruleId} value={RuleTabValue}>
-                        Rule
-                    </TabsTrigger>
-                    <TabsTrigger disabled={!memberId} value={ObjectTabValue}>
-                        Object
-                    </TabsTrigger>
-                </TabsList>
-            </Tabs>
+        <Tabs
+            value={selectedDetailsTab}
+            className='flex min-w-0 flex-col basis-1/3 -mb-1 w-full pb-4'
+            onValueChange={(value) => {
+                setSelectedDetailsTab(value as DetailsTabOption);
+            }}>
+            <TabsList className='w-full flex justify-start'>
+                <TabsTrigger value={TagTabValue}>{tagTypeDisplay}</TabsTrigger>
+                <TabsTrigger disabled={!ruleId} value={RuleTabValue}>
+                    Rule
+                </TabsTrigger>
+                <TabsTrigger disabled={!memberId} value={ObjectTabValue}>
+                    Object
+                </TabsTrigger>
+            </TabsList>
             <div className='relative min-h-0 flex-1'>
                 <Suspense
                     fallback={
                         <LoadingSpinner variant='overlay' className='bg-transparent' spinnerClassName='size-20' />
                     }>
                     <div className='overflow-y-auto overflow-x-hidden h-full rounded-lg'>
-                        <SelectedDetailsTabContent
-                            currentDetailsTab={selectedDetailsTab}
-                            tagId={tagId}
-                            ruleId={ruleId}
-                            memberId={memberId}
-                        />
+                        {([TagTabValue, RuleTabValue, ObjectTabValue] as const).map((value) => (
+                            <TabsContent key={value} value={value} forceMount className='h-full mt-0'>
+                                {selectedDetailsTab === value && (
+                                    <SelectedDetailsTabContent
+                                        currentDetailsTab={value}
+                                        tagId={tagId}
+                                        ruleId={ruleId}
+                                        memberId={memberId}
+                                    />
+                                )}
+                            </TabsContent>
+                        ))}
                     </div>
                 </Suspense>
             </div>
-        </div>
+        </Tabs>
     );
 };

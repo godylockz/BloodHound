@@ -75,7 +75,7 @@ export const InfiniteQueryFixedList = <T,>({
     const itemCount = isInitialLoading ? placeholderCount : totalRows;
 
     return (
-        <div ref={containerRef} className='h-full w-full'>
+        <div ref={containerRef} role='list' className='h-full w-full'>
             {width > 0 && (
                 <FixedSizeList<T[]>
                     ref={listRef}
