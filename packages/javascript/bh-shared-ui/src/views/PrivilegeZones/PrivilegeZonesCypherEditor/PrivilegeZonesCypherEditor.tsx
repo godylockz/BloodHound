@@ -22,7 +22,7 @@ import { useLocation } from 'react-router-dom';
 import { TagLabelPrefix } from '../../../constants';
 import { useCypherSchema } from '../../../hooks/useGraphKinds';
 import { usePZPathParams } from '../../../hooks/usePZParams';
-import '../../../styles/cypher-editor-accessibility.css';
+import { cypherEditorAccessibleColors } from '../../../styles';
 import { cn } from '../../../utils';
 import { adaptClickHandlerToKeyDown } from '../../../utils/adaptClickHandlerToKeyDown';
 import { useRuleFormContext } from '../Save/RuleForm/RuleFormContext';
@@ -120,6 +120,7 @@ export const PrivilegeZonesCypherEditor: FC<{
                     <CypherEditor
                         className={cn(
                             '[&_.cm-content]:saturate-200 flex flex-col border-solid border border-neutral-5 bg-white dark:bg-[#002b36] rounded-lg min-h-64 overflow-auto grow-1',
+                            cypherEditorAccessibleColors,
                             {
                                 'bg-transparent [&_.cm-editor]:bg-transparent [&_.cm-editor_.cm-gutters]:bg-transparent [&_.cm-editor_.cm-gutters]:border-transparent dark:bg-transparent dark:[&_.cm-editor]:bg-transparent dark:[&_.cm-editor_.cm-gutters]:bg-transparent dark:[&_.cm-editor_.cm-gutters]:border-transparent':
                                     preview,

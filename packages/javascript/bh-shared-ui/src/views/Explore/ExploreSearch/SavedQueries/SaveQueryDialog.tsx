@@ -14,7 +14,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { CypherEditor } from '@neo4j-cypher/react-codemirror';
 import {
@@ -37,7 +37,7 @@ import {
 } from 'doodle-ui';
 import { UpdateUserQueryRequest } from 'js-client-library';
 import { useCypherSchema } from '../../../../hooks/useGraphKinds';
-import '../../../../styles/cypher-editor-accessibility.css';
+import { cypherEditorAccessibleColors } from '../../../../styles';
 import { cn } from '../../../../utils';
 import { useSavedQueriesContext } from '../../providers';
 import { CypherSearchState } from '../types';
@@ -116,14 +116,7 @@ const SaveQueryDialog: React.FC<{
         onClose();
     };
 
-    const cypherEditorRef = useRef<CypherEditor | null>(null);
     const cypherSchema = useCypherSchema();
-
-    useLayoutEffect(() => {
-        if (open) {
-            cypherEditorRef.current?.cypherEditor?.codemirror?.contentDOM?.setAttribute('aria-label', 'Cypher Query');
-        }
-    }, [open]);
 
     const handleConfirmUpdate = () => {
         if (id) {
@@ -186,9 +179,12 @@ const SaveQueryDialog: React.FC<{
                                     <div className='mb-2 '>
                                         <Label>Cypher Query</Label>
                                         <CypherEditor
-                                            ref={cypherEditorRef}
+                                            onEditorCreated={(editor: CypherEditor['cypherEditor']) => {
+                                                editor.codemirror.contentDOM.setAttribute('aria-label', 'Cypher Query');
+                                            }}
                                             className={cn(
-                                                '[&_.cm-content]:saturate-200 flex grow flex-col border border-black/[.23] rounded bg-white dark:bg-[#002b36] min-h-40 max-h-40 overflow-auto [@media(min-height:720px)]:max-h-72 [&_.cm-tooltip]:max-w-lg'
+                                                '[&_.cm-content]:saturate-200 flex grow flex-col border border-black/[.23] rounded bg-white dark:bg-[#002b36] min-h-40 max-h-40 overflow-auto [@media(min-height:720px)]:max-h-72 [&_.cm-tooltip]:max-w-lg',
+                                                cypherEditorAccessibleColors
                                             )}
                                             value={localCypherQuery}
                                             onValueChanged={(val: string) => {

@@ -13,7 +13,7 @@
 // limitations under the License.
 //
 // SPDX-License-Identifier: Apache-2.0
-import { Input, Popover, PopoverAnchor, PopoverContent, TextButton } from 'doodle-ui';
+import { Input, Popover, PopoverAnchor, PopoverContent } from 'doodle-ui';
 import { useCombobox } from 'downshift';
 import {
     AssetGroupTag,
@@ -97,6 +97,8 @@ const SearchBar: React.FC<{ showTags?: boolean }> = ({ showTags = true }) => {
     const sectorMap: SectorMap = isLabelPage
         ? { Labels: 'tags', Rules: RulesKey, Members: ObjectsKey }
         : { Zones: 'tags', Rules: RulesKey, Members: ObjectsKey };
+    const hasVisibleResults =
+        (showTags && results.tags.length > 0) || results.selectors.length > 0 || results.members.length > 0;
 
     useKeybindings({
         shift: {
@@ -129,49 +131,55 @@ const SearchBar: React.FC<{ showTags?: boolean }> = ({ showTags = true }) => {
                     onOpenAutoFocus={(e) => e.preventDefault()}>
                     {/* supressing ref error as Popover isn't mounted on initial render */}
                     {/* TODO: add comboBox component to Doodle UI and replace this usage */}
-                    <ul {...getMenuProps({}, { suppressRefError: true })} className='space-y-4'>
+                    <div
+                        {...getMenuProps({}, { suppressRefError: true })}
+                        role={hasVisibleResults ? 'listbox' : 'status'}
+                        className='space-y-4'>
                         {isOpen &&
                             Object.entries(sectorMap).map(([sector, key]) => {
                                 if (key === 'tags' && !showTags) return null;
                                 return (
-                                    <li key={sector}>
+                                    <div
+                                        key={sector}
+                                        role={hasVisibleResults ? 'group' : undefined}
+                                        aria-label={sector}>
                                         <p className='font-bold mb-1'>{sector}</p>
                                         {results[key].length > 0 ? (
-                                            <ul>
+                                            <div>
                                                 {results[key].map((item) => {
                                                     //global index for all items so we have unique indices with no overlap
                                                     const globalIndex = items.indexOf(item);
                                                     return (
-                                                        <li
+                                                        <div
                                                             key={item.id}
                                                             {...getItemProps({
                                                                 item,
                                                                 index: globalIndex,
                                                             })}
-                                                            className={cn('flex max-w-lg min-w-0', {
-                                                                'bg-secondary text-neutral-1 dark:bg-secondary-variant-2':
-                                                                    highlightedIndex === globalIndex,
-                                                            })}>
-                                                            <TextButton className='overflow-hidden justify-start w-full no-underline'>
-                                                                <span
-                                                                    className={cn('truncate', {
-                                                                        'text-neutral-1':
-                                                                            highlightedIndex === globalIndex,
-                                                                    })}>
-                                                                    {item.name}
-                                                                </span>
-                                                            </TextButton>
-                                                        </li>
+                                                            className={cn(
+                                                                'flex max-w-lg min-w-0 w-full cursor-pointer py-2',
+                                                                {
+                                                                    'bg-secondary text-neutral-1 dark:bg-secondary-variant-2':
+                                                                        highlightedIndex === globalIndex,
+                                                                }
+                                                            )}>
+                                                            <span
+                                                                className={cn('truncate', {
+                                                                    'text-neutral-1': highlightedIndex === globalIndex,
+                                                                })}>
+                                                                {item.name}
+                                                            </span>
+                                                        </div>
                                                     );
                                                 })}
-                                            </ul>
+                                            </div>
                                         ) : (
-                                            <p className='pl-6 text-sm text-neutral-500'>No results</p>
+                                            <p className='pl-6 text-sm text-main'>No results</p>
                                         )}
-                                    </li>
+                                    </div>
                                 );
                             })}
-                    </ul>
+                    </div>
                 </PopoverContent>
             </Popover>
         </div>

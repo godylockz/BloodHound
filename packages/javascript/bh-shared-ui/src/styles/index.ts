@@ -15,3 +15,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 export * from './legacyMuiTableStyles';
+
+// The editor package's light theme colors fall below WCAG AA contrast on white.
+export const cypherEditorAccessibleColors =
+    '[&_.cm-light_.cm-placeholder]:!text-[#666666] [&_.cm-light_.cm-keyword]:!text-[#687500] [&_.cm-light_.cm-number]:!text-[#007a72]';

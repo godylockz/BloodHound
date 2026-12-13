@@ -36,7 +36,7 @@ import {
 } from '../../../hooks';
 import { useCypherSchema } from '../../../hooks/useGraphKinds';
 import { useNotifications } from '../../../providers';
-import '../../../styles/cypher-editor-accessibility.css';
+import { cypherEditorAccessibleColors } from '../../../styles';
 import { Permission, adaptClickHandlerToKeyDown, cn } from '../../../utils';
 import { SavedQueriesProvider, useSavedQueriesContext } from '../providers';
 import CommonSearches from './SavedQueries/CommonSearches';
@@ -325,6 +325,7 @@ const CypherSearchInner = ({
                                 ref={cypherEditorRef}
                                 className={cn(
                                     '[&_.cm-content]:saturate-200 flex grow flex-col cursor-text border border-black/[.23] rounded bg-white dark:bg-[#002b36] min-h-24 max-h-24 overflow-auto [@media(min-height:720px)]:max-h-72 [&_.cm-tooltip]:max-w-lg',
+                                    cypherEditorAccessibleColors,
                                     showCommonQueries && '[@media(min-height:720px)]:max-h-[20lvh]'
                                 )}
                                 value={cypherQuery}

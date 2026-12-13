@@ -14,7 +14,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { test } from 'bh-playwright-testing';
+import { expect, test } from 'bh-playwright-testing';
 import {
     installAssetGroupTagMemberStub,
     installAssetGroupTagSelectorStub,
@@ -47,6 +47,9 @@ test.describe('WCAG A/AA violations - Privilege Zones - Zones tab', () => {
             await page.getByText('PLAYWRIGHT_ADMIN_USER').waitFor({ state: 'visible' });
 
             await checkA11y({ include: '[data-radix-popper-content-wrapper]' });
+
+            await page.getByRole('option', { name: 'PLAYWRIGHT_ADMIN_USER' }).click();
+            await expect(page).toHaveURL(/\/objects\/1001\/details$/);
         });
 
         test('search with no results', async ({ page, goAndWaitFor, checkA11y }) => {
@@ -105,7 +108,7 @@ test.describe('WCAG A/AA violations - Privilege Zones - Zones tab', () => {
             await computer.click();
 
             // Once the selected computer's node data resolves, the Object tab renders its details.
-            await page.getByText('Node Type:').waitFor({ state: 'visible' });
+            await page.getByText('Node Type', { exact: true }).waitFor({ state: 'visible' });
 
             await checkA11y();
         });

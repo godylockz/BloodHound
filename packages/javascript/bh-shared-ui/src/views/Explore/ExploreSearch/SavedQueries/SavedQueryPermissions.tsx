@@ -127,6 +127,7 @@ const SavedQueryPermissions: React.FC<SavedQueryPermissionsProps> = (props: Save
                 cell: ({ row }) => (
                     <div>
                         <Checkbox
+                            aria-label={`Share query with ${row.original.name}`}
                             checked={sharedIdsRef.current.includes(row.getValue('id'))}
                             onCheckedChange={() => handleCheckChange(row.getValue('id'))}
                         />

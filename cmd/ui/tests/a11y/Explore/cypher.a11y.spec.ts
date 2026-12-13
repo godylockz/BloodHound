@@ -14,7 +14,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { Page, TestInfo } from '@playwright/test';
+import { expect, Page, TestInfo } from '@playwright/test';
 import { hideBySelector, test } from 'bh-playwright-testing';
 
 const installSaveQueryStub = async (page: Page, testInfo: TestInfo) => {
@@ -338,11 +338,7 @@ test.describe('WCAG A/AA Violations - Explore - Cypher Tab', () => {
 
         await activeDirectoryOption.waitFor();
         await activeDirectoryOption.click();
-        const selectedPlatformsFilter = page.getByRole('combobox', {
-            name: /Active Directory/,
-        });
-
-        await selectedPlatformsFilter.waitFor();
+        await expect(platformsFilter).toContainText('Active Directory');
         await checkA11y();
     });
 });
