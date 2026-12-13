@@ -22,6 +22,7 @@ import { useLocation } from 'react-router-dom';
 import { TagLabelPrefix } from '../../../constants';
 import { useCypherSchema } from '../../../hooks/useGraphKinds';
 import { usePZPathParams } from '../../../hooks/usePZParams';
+import '../../../styles/cypher-editor-accessibility.css';
 import { cn } from '../../../utils';
 import { adaptClickHandlerToKeyDown } from '../../../utils/adaptClickHandlerToKeyDown';
 import { useRuleFormContext } from '../Save/RuleForm/RuleFormContext';

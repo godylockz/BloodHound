@@ -14,7 +14,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { CypherEditor } from '@neo4j-cypher/react-codemirror';
 import {
@@ -37,6 +37,7 @@ import {
 } from 'doodle-ui';
 import { UpdateUserQueryRequest } from 'js-client-library';
 import { useCypherSchema } from '../../../../hooks/useGraphKinds';
+import '../../../../styles/cypher-editor-accessibility.css';
 import { cn } from '../../../../utils';
 import { useSavedQueriesContext } from '../../providers';
 import { CypherSearchState } from '../types';
@@ -117,6 +118,12 @@ const SaveQueryDialog: React.FC<{
 
     const cypherEditorRef = useRef<CypherEditor | null>(null);
     const cypherSchema = useCypherSchema();
+
+    useLayoutEffect(() => {
+        if (open) {
+            cypherEditorRef.current?.cypherEditor?.codemirror?.contentDOM?.setAttribute('aria-label', 'Cypher Query');
+        }
+    }, [open]);
 
     const handleConfirmUpdate = () => {
         if (id) {

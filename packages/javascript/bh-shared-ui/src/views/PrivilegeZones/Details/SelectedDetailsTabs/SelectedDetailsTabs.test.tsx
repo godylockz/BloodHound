@@ -63,6 +63,21 @@ describe('Selected Details Tabs', () => {
         expect(container.firstElementChild).toHaveClass('min-w-0');
     });
 
+    it('connects each tab to a mounted panel', () => {
+        mockedUsePathParams.mockReturnValue({
+            tagId: '1',
+            ruleId: '3',
+            memberId: '22',
+            tagTypeDisplay: 'Zone',
+        } as any);
+
+        render(<SelectedDetailsTabsWrapper />);
+
+        for (const tab of screen.getAllByRole('tab')) {
+            expect(document.getElementById(tab.getAttribute('aria-controls')!)).toHaveAttribute('role', 'tabpanel');
+        }
+    });
+
     describe('Selected Details Tabs - Click Interactions', () => {
         it('switches Rule tab to active/selected when clicked', async () => {
             mockedUsePathParams.mockReturnValue({

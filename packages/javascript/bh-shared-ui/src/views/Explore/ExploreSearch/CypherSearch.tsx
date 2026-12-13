@@ -36,6 +36,7 @@ import {
 } from '../../../hooks';
 import { useCypherSchema } from '../../../hooks/useGraphKinds';
 import { useNotifications } from '../../../providers';
+import '../../../styles/cypher-editor-accessibility.css';
 import { Permission, adaptClickHandlerToKeyDown, cn } from '../../../utils';
 import { SavedQueriesProvider, useSavedQueriesContext } from '../providers';
 import CommonSearches from './SavedQueries/CommonSearches';

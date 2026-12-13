@@ -109,7 +109,7 @@ const TagToZoneLabelDialog = (props: TagToZoneLabelDialogProps) => {
                     <DialogDescription>{description}</DialogDescription>
 
                     <Select onValueChange={handleValueChange}>
-                        <SelectTrigger className='w-60'>
+                        <SelectTrigger className='w-60' aria-label={`Select ${title}`}>
                             <SelectValue placeholder={`Select ${title}`} />
                         </SelectTrigger>
                         <SelectPortal>
