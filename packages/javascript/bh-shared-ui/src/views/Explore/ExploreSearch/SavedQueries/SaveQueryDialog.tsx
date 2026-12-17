@@ -40,6 +40,7 @@ import { useCypherSchema } from '../../../../hooks/useGraphKinds';
 import { cypherEditorAccessibleColors } from '../../../../styles';
 import { cn } from '../../../../utils';
 import { useSavedQueriesContext } from '../../providers';
+import { cypherEditorSurfaceClasses } from '../CypherEditor.styles';
 import { CypherSearchState } from '../types';
 import ConfirmUpdateQueryDialog from './ConfirmUpdateQueryDialog';
 import SavedQueryPermissions from './SavedQueryPermissions';
@@ -183,7 +184,7 @@ const SaveQueryDialog: React.FC<{
                                                 editor.codemirror.contentDOM.setAttribute('aria-label', 'Cypher Query');
                                             }}
                                             className={cn(
-                                                '[&_.cm-content]:saturate-200 flex grow flex-col border border-black/[.23] rounded bg-white dark:bg-[#002b36] min-h-40 max-h-40 overflow-auto [@media(min-height:720px)]:max-h-72 [&_.cm-tooltip]:max-w-lg',
+                                                `[&_.cm-content]:saturate-200 flex grow flex-col border border-black/[.23] rounded ${cypherEditorSurfaceClasses} min-h-40 max-h-40 overflow-auto [@media(min-height:720px)]:max-h-72 [&_.cm-tooltip]:max-w-lg`,
                                                 cypherEditorAccessibleColors
                                             )}
                                             value={localCypherQuery}
