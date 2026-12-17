@@ -268,4 +268,3 @@ FROM audit_logs_legacy;
 
 - **RFC 7 Section 7.2:** Migration mechanics and design rationale
 - **Partition lifecycle:** Managed by `audit.Maintainer` interface (see `module-structure.md`)
-- **Goose migration docs:** `bhce/AGENTS.md` (migration rules)
