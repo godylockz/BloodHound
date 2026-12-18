@@ -39,7 +39,6 @@ import { useNotifications } from '../../../providers';
 import { cypherEditorAccessibleColors } from '../../../styles';
 import { Permission, adaptClickHandlerToKeyDown, cn } from '../../../utils';
 import { SavedQueriesProvider, useSavedQueriesContext } from '../providers';
-import { cypherEditorSurfaceClasses } from './CypherEditor.styles';
 import CommonSearches from './SavedQueries/CommonSearches';
 import CypherSearchMessage, { MessageState } from './SavedQueries/CypherSearchMessage';
 import SaveQueryActionMenu from './SavedQueries/SaveQueryActionMenu';
@@ -325,7 +324,7 @@ const CypherSearchInner = ({
                             <CypherEditor
                                 ref={cypherEditorRef}
                                 className={cn(
-                                    `[&_.cm-content]:saturate-200 flex grow flex-col cursor-text border border-black/[.23] rounded ${cypherEditorSurfaceClasses} min-h-24 max-h-24 overflow-auto [@media(min-height:720px)]:max-h-72 [&_.cm-tooltip]:max-w-lg`,
+                                    '[&_.cm-content]:saturate-200 flex grow flex-col cursor-text border border-black/[.23] rounded bg-common-white dark:bg-[var(--cypher-editor-dark-fill)] min-h-24 max-h-24 overflow-auto [@media(min-height:720px)]:max-h-72 [&_.cm-tooltip]:max-w-lg',
                                     cypherEditorAccessibleColors,
                                     showCommonQueries && '[@media(min-height:720px)]:max-h-[20lvh]'
                                 )}

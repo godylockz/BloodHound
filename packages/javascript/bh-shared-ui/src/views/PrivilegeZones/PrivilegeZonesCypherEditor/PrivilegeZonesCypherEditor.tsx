@@ -25,7 +25,6 @@ import { usePZPathParams } from '../../../hooks/usePZParams';
 import { cypherEditorAccessibleColors } from '../../../styles';
 import { cn } from '../../../utils';
 import { adaptClickHandlerToKeyDown } from '../../../utils/adaptClickHandlerToKeyDown';
-import { cypherEditorSurfaceClasses } from '../../Explore/ExploreSearch/CypherEditor.styles';
 import { useRuleFormContext } from '../Save/RuleForm/RuleFormContext';
 
 const hasTagLabel = (value: string) => {
@@ -120,7 +119,7 @@ export const PrivilegeZonesCypherEditor: FC<{
                     role='textbox'>
                     <CypherEditor
                         className={cn(
-                            `[&_.cm-content]:saturate-200 flex flex-col border-solid border border-neutral-5 ${cypherEditorSurfaceClasses} rounded-lg min-h-64 overflow-auto grow-1`,
+                            '[&_.cm-content]:saturate-200 flex flex-col border-solid border border-neutral-5 bg-common-white dark:bg-[var(--cypher-editor-dark-fill)] rounded-lg min-h-64 overflow-auto grow-1',
                             cypherEditorAccessibleColors,
                             {
                                 'bg-transparent [&_.cm-editor]:bg-transparent [&_.cm-editor_.cm-gutters]:bg-transparent [&_.cm-editor_.cm-gutters]:border-transparent dark:bg-transparent dark:[&_.cm-editor]:bg-transparent dark:[&_.cm-editor_.cm-gutters]:bg-transparent dark:[&_.cm-editor_.cm-gutters]:border-transparent':
