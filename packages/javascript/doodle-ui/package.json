@@ -92,7 +92,7 @@
         "eslint-plugin-react-hooks": "^4.6.0",
         "eslint-plugin-react-refresh": "^0.4.6",
         "eslint-plugin-storybook": "^10.6.8",
-        "jsdom": "^24.1.0",
+        "jsdom": "^27.4.0",
         "luxon": "^3.7.1",
         "nanoid": "^3.3.18",
         "oxlint": "1.89.0",
@@ -104,7 +104,7 @@
         "tailwindcss": "^3.4.3",
         "tsx": "^4.23.15",
         "typescript": "^5.9.3",
-        "vite": "^6.4.3",
+        "vite": "^6.4.6",
         "vite-plugin-dts": "^4.4.0",
         "vitest": "npm:^4.1.11"
     },
