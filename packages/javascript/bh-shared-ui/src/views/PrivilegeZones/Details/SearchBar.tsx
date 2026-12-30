@@ -159,13 +159,13 @@ const SearchBar: React.FC<{ showTags?: boolean }> = ({ showTags = true }) => {
                                                             className={cn(
                                                                 'flex max-w-lg min-w-0 w-full cursor-pointer py-2',
                                                                 {
-                                                                    'bg-secondary text-neutral-1 dark:bg-secondary-variant-2':
+                                                                    'bg-interactive text-inverse':
                                                                         highlightedIndex === globalIndex,
                                                                 }
                                                             )}>
                                                             <span
                                                                 className={cn('truncate', {
-                                                                    'text-neutral-1': highlightedIndex === globalIndex,
+                                                                    'text-inverse': highlightedIndex === globalIndex,
                                                                 })}>
                                                                 {item.name}
                                                             </span>
