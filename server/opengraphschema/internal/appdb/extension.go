@@ -25,8 +25,8 @@ import (
 	"github.com/huandu/go-sqlbuilder"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/specterops/bloodhound/packages/go/dbutil"
 	"github.com/specterops/bloodhound/packages/go/params"
+	"github.com/specterops/bloodhound/packages/go/params/sql"
 	"github.com/specterops/bloodhound/server/opengraphschema/internal/services"
 )
 
@@ -122,24 +122,23 @@ func (s *Store) ListExtensions(ctx context.Context, extensionFilters params.Filt
 	countBuilder.Select("COUNT(*)")
 	countBuilder.From(tableSchemaExtensions)
 
-	// defines the columns we support filter/pagination on
-	columnAliases := map[string]string{
-		"display_name": "display_name",
-		"name":         "name",
-		"is_builtin":   "is_builtin",
+	// Order by id when the caller requests no sort, so results are deterministic.
+	if len(sort) == 0 {
+		selectBuilder.OrderBy("id ASC")
 	}
 
-	err := dbutil.EntityListerApplyFilterSortPagination(ctx, selectBuilder, countBuilder,
-		dbutil.FilterSortSetup{
-			ColumnAliases:    columnAliases,
-			DefaultSortField: "id",
-		},
-		dbutil.FilterSortPaginationInput{
+	err := sql.BuildParams(
+		sql.BuilderInput{
 			Filters: extensionFilters,
 			Sort:    sort,
 			Skip:    skip,
 			Limit:   limit,
-		})
+		},
+		sql.BuilderOutput{SelectBuilder: selectBuilder, CountBuilder: countBuilder},
+		sql.BuilderOptions{ColumnAliases: map[string]string{
+			"display_name": "display_name", "name": "name", "is_builtin": "is_builtin",
+		}},
+	)
 	if err != nil {
 		return nil, 0, err
 	}
